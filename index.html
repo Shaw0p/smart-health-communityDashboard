@@ -3,28 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Community Health Monitoring System</title>
+    <title>Government of India - Ministry of Health & Family Welfare | Community Health Monitoring Portal</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </head>
 <body>
-    <!-- Header -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <!-- Government Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="#">
-                <i class="fas fa-water me-2"></i>
-                Smart Community Health Monitor
-            </a>
+            <div class="d-flex align-items-center">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23ea580c'/%3E%3Cpath d='M30 35h40v30H30z' fill='white'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%231e40af'/%3E%3C/svg%3E" alt="Govt Logo" class="me-3" width="35" height="35">
+                <div>
+                    <a class="navbar-brand mb-0" href="#">
+                        <span class="brand-text">Ministry of Health & Family Welfare</span>
+                    </a>
+                    <div class="small text-light opacity-75">Community Health Monitoring Portal</div>
+                </div>
+            </div>
             <div class="navbar-nav ms-auto">
-                <span class="navbar-text">
-                    <i class="fas fa-map-marker-alt me-1"></i>
-                    Northeast India
-                </span>
+                <div class="d-flex align-items-center">
+                    <div class="live-indicator me-3">
+                        <span class="pulse-dot"></span>
+                        <span class="live-text">LIVE DATA</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="navbar-text d-block">
+                            <i class="fas fa-map-marker-alt me-1"></i>
+                            Northeast India Region
+                        </span>
+                        <div class="small text-light opacity-75">Real-time Monitoring</div>
+                    </div>
+                </div>
             </div>
         </div>
     </nav>
+    
+    <!-- Government Dashboard Header Banner -->
+    <div class="dashboard-banner">
+        <div class="container-fluid py-2">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2 class="banner-title">🇮🇳 National Health Monitoring System</h2>
+                    <p class="banner-subtitle">Water-Borne Disease Early Warning & Response Portal</p>
+                    <div class="d-flex gap-3 mt-2">
+                        <span class="badge bg-light text-dark px-3 py-1">Ministry of Health & Family Welfare</span>
+                        <span class="badge bg-light text-dark px-3 py-1">Government of India</span>
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="dashboard-stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="totalVillagesMonitored">0</span>
+                            <span class="stat-label">Villages</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="totalAlerts">0</span>
+                            <span class="stat-label">Alerts</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="riskIndex">0%</span>
+                            <span class="stat-label">Risk Index</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Main Container -->
     <div class="container-fluid py-4">
@@ -66,9 +113,17 @@
                             <i class="fas fa-robot me-2"></i>AI Recommendations
                         </h5>
                     </div>
-                    <div class="card-body">
-                        <div id="recommendationsContainer">
+                    <div class="card-body p-0">
+                        <div id="recommendationsContainer" class="recommendation-list">
                             <!-- Recommendations will be populated here -->
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <button class="btn btn-sm btn-success" id="generateRecommendationsBtn">
+                                <i class="fas fa-sync-alt me-1"></i> Generate New
+                            </button>
+                            <span class="badge bg-light text-dark">AI-Powered</span>
                         </div>
                     </div>
                 </div>
@@ -92,25 +147,167 @@
                     </div>
                 </div>
 
-                <!-- Charts and Visualizations -->
+                <!-- Map and Health Log Section -->
                 <div class="row mb-4">
-                    <div class="col-md-6">
+                    <div class="col-md-7">
                         <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Water Quality Trends</h5>
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-map me-2"></i>
+                                    Regional Health Map
+                                </h5>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="showRiskZones" checked>
+                                    <label class="form-check-label small" for="showRiskZones">Show Risk Zones</label>
+                                </div>
                             </div>
                             <div class="card-body">
-                                <canvas id="waterQualityChart"></canvas>
+                                <div id="healthMap" style="height: 500px; width: 100%;"></div>
+                                <div class="map-legend mt-2">
+                                    <div class="d-flex justify-content-center">
+                                        <div class="legend-item">
+                                            <span class="map-marker" style="background-color: #198754;"></span>
+                                            <span class="legend-text">Low Risk</span>
+                                        </div>
+                                        <div class="legend-item">
+                                            <span class="map-marker" style="background-color: #ffc107;"></span>
+                                            <span class="legend-text">Medium Risk</span>
+                                        </div>
+                                        <div class="legend-item">
+                                            <span class="map-marker" style="background-color: #dc3545;"></span>
+                                            <span class="legend-text">High Risk</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-5">
                         <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">Disease Cases Over Time</h5>
+                            <div class="card-header bg-info text-white">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-clipboard-list me-2"></i>
+                                    Community Health Log
+                                </h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="list-group list-group-flush" id="healthLogContainer">
+                                    <!-- Health log entries will be populated here -->
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <button class="btn btn-sm btn-outline-primary" id="viewAllHealthLogsBtn">
+                                        View All Entries
+                                    </button>
+                                    <small class="text-muted">Last updated: <span id="lastHealthLogUpdate">Today</span></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Visualizations -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card visualization-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Water Quality Trends
+                                </h5>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="waterQualityDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-filter"></i>
+                                    </button>
+                                    <ul class="dropdown-menu" aria-labelledby="waterQualityDropdown">
+                                        <li><a class="dropdown-item active" href="#" data-param="pH">pH Levels</a></li>
+                                        <li><a class="dropdown-item" href="#" data-param="turbidity">Turbidity</a></li>
+                                        <li><a class="dropdown-item" href="#" data-param="eColiLevel">E. coli Levels</a></li>
+                                        <li><a class="dropdown-item" href="#" data-param="chlorineResidual">Chlorine Residual</a></li>
+                                    </ul>
+                                </div>
                             </div>
                             <div class="card-body">
-                                <canvas id="diseaseCasesChart"></canvas>
+                                <div class="chart-container">
+                                    <canvas id="waterQualityChart" height="250"></canvas>
+                                </div>
+                                <div class="chart-legend mt-3">
+                                    <div class="d-flex justify-content-center">
+                                        <div class="legend-item">
+                                            <span class="legend-color" style="background-color: rgba(13, 110, 253, 0.5);"></span>
+                                            <span class="legend-text">Safe Range</span>
+                                        </div>
+                                        <div class="legend-item">
+                                            <span class="legend-color" style="background-color: rgba(255, 193, 7, 0.5);"></span>
+                                            <span class="legend-text">Warning Range</span>
+                                        </div>
+                                        <div class="legend-item">
+                                            <span class="legend-color" style="background-color: rgba(220, 53, 69, 0.5);"></span>
+                                            <span class="legend-text">Danger Range</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">Last updated: <span id="lastWaterQualityUpdate">Today</span></small>
+                                    <button class="btn btn-sm btn-outline-primary" id="refreshWaterQualityBtn">
+                                        <i class="fas fa-sync-alt me-1"></i> Refresh
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card visualization-card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-chart-pie me-2"></i>
+                                    Disease Distribution
+                                </h5>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="diseaseDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-filter"></i>
+                                    </button>
+                                    <ul class="dropdown-menu" aria-labelledby="diseaseDropdown">
+                                        <li><a class="dropdown-item active" href="#" data-view="pie">Pie Chart</a></li>
+                                        <li><a class="dropdown-item" href="#" data-view="bar">Bar Chart</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="diseaseCasesChart" height="250"></canvas>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-white">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">Total cases: <span id="totalCasesCount">0</span></small>
+                                    <div class="trend-indicators">
+                                        <span class="badge bg-success me-1" id="decreasingCount">0 <i class="fas fa-arrow-down"></i></span>
+                                        <span class="badge bg-warning me-1" id="stableCount">0 <i class="fas fa-equals"></i></span>
+                                        <span class="badge bg-danger" id="increasingCount">0 <i class="fas fa-arrow-up"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Disease Over Time Chart -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Disease Cases Over Time
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="diseaseOverTimeChart" height="250"></canvas>
                             </div>
                         </div>
                     </div>
