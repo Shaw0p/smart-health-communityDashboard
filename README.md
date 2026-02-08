@@ -59,7 +59,7 @@ The system monitors 6 villages across Northeast Indian states:
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Modern web browser (Chrome, Firefox, Safari, Edge)
+- Modern web browser (Chrome, Firefox, Safari, Edge, Opera)
 - Local web server (optional, but recommended for full functionality)
 
 ### Installation
@@ -86,8 +86,8 @@ The system monitors 6 villages across Northeast Indian states:
    ```
 
 4. **Access the Application**
-   - Direct file: `file:///path/to/index.html`
-   - Local server: `http://localhost:8000`
+   - Direct file: `file:///path/to/index.html` (right now not added)
+   - Local server: `http://localhost:8000` (right now not working just a demo)
 
 ## 📁 Project Structure
 
